@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>161kV Cable Route – Manhole M1–M4 Tracker</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mut:#6b7385;--line:#d9dde5;--acc:#1f6feb;--ok:#1a8f4c;--bad:#c62828;--warn:#d98a00}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;background:#14213d;color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:17px;margin:0}header small{opacity:.7;display:block;font-weight:400}
+header button{background:#fff2;color:#fff;border:1px solid #fff5;border-radius:6px;padding:6px 10px;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+svg{width:100%;height:auto;display:block;background:#eef1f5;border-radius:8px}
+.road{stroke:#fff;stroke-width:12;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.road2{stroke:#fff;stroke-width:7;fill:none}
+.cable{stroke:#e05d00;stroke-width:3;fill:none;stroke-dasharray:7 4}
+.mh{cursor:pointer}.mh circle{fill:#fff;stroke:#14213d;stroke-width:3;transition:.15s}
+.mh:hover circle,.mh.sel circle{fill:var(--acc);stroke:var(--acc)}
+.mh text{font-weight:700;font-size:15px;pointer-events:none}
+.mh .id{font-size:10px;font-weight:400;fill:var(--mut)}
+.mh.sel text.t{fill:#fff}
+.dot{stroke:#fff;stroke-width:1.5}
+.lbl{font-size:11px;fill:#8a93a6}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+h2{margin:0 0 4px;font-size:18px}
+.sub{color:var(--mut);margin-bottom:12px}
+.steps{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.steps button{flex:1;min-width:110px;padding:9px;border:1px solid var(--line);background:#fafbfc;border-radius:8px;cursor:pointer;font-weight:600}
+.steps button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;margin-top:2px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;color:var(--mut);text-align:left;padding:4px}
+td{padding:4px;vertical-align:top;border-top:1px solid var(--line)}
+td input,td select{margin:0}
+.thumb{width:110px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block;margin-bottom:4px}
+.btn{padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.x{color:var(--bad)}
+.tests-wrap{overflow-x:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;color:#fff}
+.hint{font-size:12px;color:var(--mut);margin-top:10px}
+.ov{display:grid;gap:14px}.ov h3{margin:0 0 6px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px}.kv div span{display:block;font-size:11px;color:var(--mut)}.kv div b{font-weight:600}
+.tcard{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;grid-template-columns:1fr 200px;gap:10px;margin-bottom:8px}
+@media(max-width:600px){.tcard{grid-template-columns:1fr}}
+.tcard .big{width:100%;height:150px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid var(--line)}
+.tcard .none{height:150px;border:1px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px}
+.fig{font-size:22px;font-weight:700}
+#lb{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:9}
+#lb img{max-width:92vw;max-height:92vh}
+</style>
+</head>
+<body>
+<header>
+  <h1>161kV 800mm² XLPE Cable – Manhole Tracker (M1–M4)
+    <small>臺南學甲161kV電纜管路拉線工程 · Drawing HENGS-EC02 · Route 1 (M1-1 … M1-4)</small></h1>
+</header>
+
+<main>
+  <section class="card">
+    <svg viewBox="0 0 400 620" id="map" aria-label="Route diagram">
+      <!-- background roads (simplified from drawing) -->
+      <path class="road2" d="M20 150 L380 120"/>
+      <path class="road2" d="M20 330 L380 300"/>
+      <path class="road2" d="M60 560 L380 520"/>
+      <path class="road2" d="M300 20 L330 600"/>
+      <!-- main route road -->
+      <path class="road" d="M210 40 L185 120 L170 230 L140 330 L120 430 L95 520 L70 590"/>
+      <path class="cable" d="M210 40 L185 120 L170 230 L140 330 L120 430 L95 520 L70 590"/>
+      <text class="lbl" x="226" y="46">← M0 / M5 side (to M1-1)</text>
+      <text class="lbl" x="86" y="608">continues → M6 …</text>
+      <text class="lbl" x="30" y="142">Cross road</text>
+      <text class="lbl" x="30" y="322">Cross road</text>
+      <g id="nodes"></g>
+    </svg>
+    <div class="legend">
+      <span><i style="background:#1a8f4c"></i>All sections complete</span>
+      <span><i style="background:#d98a00"></i>In progress</span>
+      <span><i style="background:#aab"></i>Not started</span>
+    </div>
+    <p class="hint">Click any manhole (M1–M5) on the map to see its full details: road permit, cable joint, test figures and photos. Use the Edit tabs to change them. The orange dashed line is the 161kV cable route. Schematic only – not to scale.</p>
+  </section>
+
+  <section class="card" id="panel"></section>
+</main>
+<div id="lb" onclick="this.style.display='none'"><img id="lbi"></div>
+
+<script>
+const KEY='manholeTracker_v1';
+// ---- Map positions + drawing IDs (edit here to add M5, M6 ...) ----
+const MANHOLES=[
+  {id:'M1',dwg:'M1-1',x:185,y:120},
+  {id:'M2',dwg:'M1-2',x:170,y:230},
+  {id:'M3',dwg:'M1-3',x:140,y:330},
+  {id:'M4',dwg:'M1-4',x:120,y:430},
+  {id:'M5',dwg:'M1-5',x:95,y:520}
+];
+const JOINT_TYPES=['Pre-molded joint (PMJ) 預鑄式接頭','Normal joint 直通接頭','Insulating (sheath-interrupted) joint 絕緣接頭','Cross-bonding joint 交叉互連接頭','Termination 終端接頭','Other'];
+const TEST_DEFAULTS=[
+ ['Sheath insulation resistance (Megger) 護套絕緣電阻','','MΩ·km','≥ 10 MΩ·km'],
+ ['DC withstand test 10 kV × 1 min 直流耐壓','','kV','10 kV, 1 min, no breakdown'],
+ ['Max. pulling tension 最大拉力','','kgf','≤ 3733 kgf'],
+ ['Min. bending radius 最小彎曲半徑','','mm','≥ 2100 mm (20 × OD)']
+];
+const blank=(m)=>({
+  permit:{no:'',authority:'',roadName:'',applied:'',issued:'',expiry:'',status:'Not applied',notes:''},
+  joint:{type:JOINT_TYPES[0],manufacturer:'',serial:'',installer:'',date:'',notes:''},
+  tests:TEST_DEFAULTS.map(t=>({name:t[0],value:'',unit:t[1],criteria:t[3],result:'Pending',img:''}))
+});
+let S={},cur='M1',tab='overview';
+
+function load(){
+  try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+  MANHOLES.forEach(m=>{if(!S[m.id])S[m.id]=blank(m)});
+  if(!S.M1.permit.no){ // sample data so you can see how it looks
+    Object.assign(S.M1.permit,{no:'SAMPLE-0001',authority:'Local Road Authority',roadName:'(road name)',status:'Approved'});
+  }
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Browser storage is full – please use smaller photos.')}}
+
+function progress(id){
+  const d=S[id],p=d.permit.status==='Approved'||d.permit.status==='Completed'?1:0;
+  const j=d.joint.manufacturer||d.joint.date?1:0;
+  const t=d.tests.length&&d.tests.every(x=>x.result==='Pass')?1:0;
+  const n=p+j+t;return n===3?'#1a8f4c':n>0||d.tests.some(x=>x.value)?'#d98a00':'#aab';
+}
+function drawMap(){
+  const g=document.getElementById('nodes');
+  g.innerHTML=MANHOLES.map(m=>`<g class="mh ${m.id===cur?'sel':''}" data-id="${m.id}">
+   <circle cx="${m.x}" cy="${m.y}" r="17"/>
+   <text class="t" x="${m.x}" y="${m.y+5}" text-anchor="middle">${m.id}</text>
+   <text class="id" x="${m.x+24}" y="${m.y+4}">(${m.dwg})</text>
+   <circle class="dot" cx="${m.x+13}" cy="${m.y-13}" r="6" style="fill:${progress(m.id)};stroke:#fff;stroke-width:1.5"/></g>`).join('');
+  g.querySelectorAll('.mh').forEach(e=>e.onclick=()=>{cur=e.dataset.id;tab='overview';render()});
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=(label,path,type='text',cls='')=>`<label class="${cls}">${label}<input type="${type}" data-p="${path}" value="${esc(get(path))}"></label>`;
+function get(path){return path.split('.').reduce((o,k)=>o?.[k],S[cur])}
+function set(path,v){const k=path.split('.');let o=S[cur];while(k.length>1)o=o[k.shift()];o[k[0]]=v}
+
+function render(){
+  drawMap();
+  const m=MANHOLES.find(x=>x.id===cur),d=S[cur];
+  const sel=(path,opts)=>`<select data-p="${path}">${opts.map(o=>`<option ${get(path)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  let body='';
+  if(tab==='overview'){
+    const kv=(a)=>`<div class="kv">${a.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)||'—'}</b></div>`).join('')}</div>`;
+    const col=r=>r==='Pass'?'#1a8f4c':r==='Fail'?'#c62828':'#d98a00';
+    body=`<div class="ov">
+     <div><h3>1 · Road permit (ROW)</h3>${kv([['Permit no.',d.permit.no],['Authority',d.permit.authority],['Road / location',d.permit.roadName],['Status',d.permit.status],['Applied',d.permit.applied],['Issued',d.permit.issued],['Expiry',d.permit.expiry],['Notes',d.permit.notes]])}</div>
+     <div><h3>2 · Cable joint</h3>${kv([['Type',d.joint.type],['Manufacturer',d.joint.manufacturer],['Serial / batch',d.joint.serial],['Contractor',d.joint.installer],['Date of jointing',d.joint.date],['Notes',d.joint.notes]])}</div>
+     <div><h3>3 · Inspection tests</h3>${d.tests.map((t,i)=>`<div class="tcard"><div><b>${esc(t.name)}</b>
+       <div class="fig">${esc(t.value)||'—'} <small style="font-size:13px;font-weight:400">${esc(t.unit)}</small></div>
+       <div class="sub" style="margin:2px 0">Criteria: ${esc(t.criteria)||'—'}</div>
+       <span class="pill" style="background:${col(t.result)}">${t.result}</span></div>
+       ${t.img?`<img class="big" src="${t.img}" onclick="zoom(${i})">`:'<div class="none">No photo uploaded</div>'}</div>`).join('')||'<p class="hint">No tests yet.</p>'}</div>
+    </div>`;
+  }else if(tab==='permit'){
+    body=`<div class="grid">
+      ${f('Road permit (ROW) no. 路權/道路許可證號','permit.no')}
+      ${f('Issuing authority 核發機關','permit.authority')}
+      ${f('Road / location 路段','permit.roadName')}
+      <label>Status 狀態${sel('permit.status',['Not applied','Applied','Approved','Expired','Completed'])}</label>
+      ${f('Date applied 申請日','permit.applied','date')}
+      ${f('Date issued 核發日','permit.issued','date')}
+      ${f('Expiry date 到期日','permit.expiry','date')}
+      <label class="full">Notes 備註<textarea data-p="permit.notes">${esc(d.permit.notes)}</textarea></label>
+    </div>`;
+  }else if(tab==='joint'){
+    body=`<div class="grid">
+      <label class="full">Type of cable joint 接頭型式${sel('joint.type',JOINT_TYPES)}</label>
+      ${f('Manufacturer 製造商','joint.manufacturer')}
+      ${f('Joint serial / batch no. 序號','joint.serial')}
+      ${f('Jointing contractor 施工者','joint.installer')}
+      ${f('Date of jointing 施作日','joint.date','date')}
+      <label class="full">Notes 備註<textarea data-p="joint.notes">${esc(d.joint.notes)}</textarea></label>
+    </div>`;
+  }else{
+    body=`<div class="tests-wrap"><table><thead><tr><th>Test</th><th>Measured</th><th>Unit</th><th>Criteria</th><th>Result</th><th>Original test photo</th><th></th></tr></thead><tbody>
+    ${d.tests.map((t,i)=>`<tr>
+      <td><input data-t="${i}.name" value="${esc(t.name)}"></td>
+      <td style="width:90px"><input data-t="${i}.value" value="${esc(t.value)}"></td>
+      <td style="width:80px"><input data-t="${i}.unit" value="${esc(t.unit)}"></td>
+      <td><input data-t="${i}.criteria" value="${esc(t.criteria)}"></td>
+      <td style="width:90px"><select data-t="${i}.result" style="color:${t.result==='Pass'?'#1a8f4c':t.result==='Fail'?'#c62828':'inherit'}">${['Pending','Pass','Fail'].map(o=>`<option ${t.result===o?'selected':''}>${o}</option>`).join('')}</select></td>
+      <td style="width:130px">${t.img?`<img class="thumb" src="${t.img}" onclick="zoom(${i})">`:''}<input type="file" accept="image/*" data-img="${i}"></td>
+      <td><button class="btn x" onclick="delTest(${i})">✕</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <p><button class="btn p" onclick="addTest()">+ Add inspection test</button></p>
+    <p class="hint">Photos are resized and stored inside your browser.</p>`;
+  }
+  document.getElementById('panel').innerHTML=`
+    <h2>Manhole ${m.id} <span class="sub">(drawing ${m.dwg})</span></h2>
+    <div class="steps">
+      <button data-tab="overview" class="${tab==='overview'?'on':''}">Overview</button>
+      <button data-tab="permit" class="${tab==='permit'?'on':''}">Edit 1 · Road permit</button>
+      <button data-tab="joint" class="${tab==='joint'?'on':''}">Edit 2 · Cable joint</button>
+      <button data-tab="tests" class="${tab==='tests'?'on':''}">Edit 3 · Tests &amp; photos</button>
+    </div>${body}`;
+}
+// ---- events ----
+document.getElementById('panel').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.p){set(el.dataset.p,el.value)}
+  else if(el.dataset.t){const [i,k]=el.dataset.t.split('.');S[cur].tests[i][k]=el.value;if(k==='result')render()}
+  save();drawMap();
+});
+document.getElementById('panel').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
+document.getElementById('panel').addEventListener('change',e=>{
+  const el=e.target;if(el.dataset.img===undefined||!el.files[0])return;
+  const i=+el.dataset.img,rd=new FileReader();
+  rd.onload=()=>{const im=new Image();im.onload=()=>{
+    const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    S[cur].tests[i].img=c.toDataURL('image/jpeg',.8);save();render()};im.src=rd.result};
+  rd.readAsDataURL(el.files[0]);
+});
+function addTest(){S[cur].tests.push({name:'New test',value:'',unit:'',criteria:'',result:'Pending',img:''});save();render()}
+function delTest(i){if(confirm('Delete this test row?')){S[cur].tests.splice(i,1);save();render()}}
+function zoom(i){document.getElementById('lbi').src=S[cur].tests[i].img;document.getElementById('lb').style.display='flex'}
+load();render();
+</script>
+</body>
+</html>
